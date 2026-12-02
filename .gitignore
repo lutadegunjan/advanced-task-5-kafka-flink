@@ -1,0 +1,14 @@
+﻿.env
+*.env
+!.env.example
+target/
+flink/target/
+flink/dependency-reduced-pom.xml
+flink/META-INF/
+*.log
+*.class
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+.pytest_cache/

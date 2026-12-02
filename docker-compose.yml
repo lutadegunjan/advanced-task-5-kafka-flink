@@ -1,0 +1,90 @@
+services:
+  kafka:
+    image: apache/kafka:3.9.1
+    container_name: task5-kafka
+    hostname: kafka
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    volumes:
+      - kafka_data:/tmp/kafka-logs
+    networks:
+      - medallion
+
+  jobmanager:
+    image: flink:1.20.2-java17
+    container_name: task5-flink-jobmanager
+    command: jobmanager
+    env_file:
+      - .env
+    ports:
+      - "8081:8081"
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        state.checkpoints.dir: file:///opt/flink/checkpoints
+        state.savepoints.dir: file:///opt/flink/savepoints
+    volumes:
+      - flink_checkpoints:/opt/flink/checkpoints
+    networks:
+      - medallion
+    depends_on:
+      - kafka
+
+  taskmanager:
+    image: flink:1.20.2-java17
+    container_name: task5-flink-taskmanager
+    command: taskmanager
+    env_file:
+      - .env
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        taskmanager.numberOfTaskSlots: 2
+        state.checkpoints.dir: file:///opt/flink/checkpoints
+        state.savepoints.dir: file:///opt/flink/savepoints
+    volumes:
+      - flink_checkpoints:/opt/flink/checkpoints
+    networks:
+      - medallion
+    depends_on:
+      - jobmanager
+
+  minio:
+    image: minio/minio:latest
+    container_name: task5-minio
+    command: server /data --console-address ":9001"
+    ports:
+      - "9001:9001"
+      - "9002:9000"
+    environment:
+      MINIO_ROOT_USER: task5admin
+      MINIO_ROOT_PASSWORD: Task5_MinIO_2026_Secure
+    volumes:
+      - minio_data:/data
+    networks:
+      - medallion
+
+volumes:
+  kafka_data:
+  minio_data:
+  flink_checkpoints:
+
+networks:
+  medallion:
+    external: true
+    name: realtime-batch-medallion_default
+
