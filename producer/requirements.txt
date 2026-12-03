@@ -1,2 +1,4 @@
-﻿websocket-client==1.8.0
+websocket-client==1.8.0
 kafka-python==2.2.15
+minio==7.2.15
+pyarrow==23.0.1

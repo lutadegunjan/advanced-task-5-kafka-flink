@@ -1,0 +1,30 @@
+﻿services:
+  archive:
+    image: python:3.11-slim
+    container_name: task5-minio-archiver
+    working_dir: /app
+    volumes:
+      - ./producer:/app
+    command: >
+      sh -c "pip install --no-cache-dir kafka-python==2.2.15 minio==7.2.15 pyarrow==23.0.1 &&
+      python -u minio_archiver.py"
+    environment:
+      KAFKA_BOOTSTRAP: kafka:9092
+      MINIO_ENDPOINT: task5-minio:9000
+      MINIO_BUCKET: task5-raw-archive
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Missing MINIO_ROOT_USER in .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Missing MINIO_ROOT_PASSWORD in .env}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:?Missing CLICKHOUSE_USER in .env}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Missing CLICKHOUSE_PASSWORD in .env}
+    depends_on:
+      - kafka
+      - minio
+    networks:
+      - default
+      - medallion
+
+networks:
+  medallion:
+    external: true
+    name: realtime-batch-medallion_default
+
