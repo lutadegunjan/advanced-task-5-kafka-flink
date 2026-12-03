@@ -1,4 +1,4 @@
-services:
+﻿services:
   kafka:
     image: apache/kafka:3.9.1
     container_name: task5-kafka
@@ -71,8 +71,8 @@ services:
       - "9001:9001"
       - "9002:9000"
     environment:
-      MINIO_ROOT_USER: task5admin
-      MINIO_ROOT_PASSWORD: Task5_MinIO_2026_Secure
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER in .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD in .env}
     volumes:
       - minio_data:/data
     networks:
@@ -87,4 +87,5 @@ networks:
   medallion:
     external: true
     name: realtime-batch-medallion_default
+
 
