@@ -1,0 +1,12 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN python -m pip install --no-cache-dir --retries 10 --timeout 300 \
+    kafka-python==2.2.15 \
+    minio==7.2.15 \
+    pyarrow==23.0.1
+
+COPY producer/ /app/
+
+CMD ["python", "-u", "minio_archiver.py"]
