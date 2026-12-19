@@ -63,7 +63,8 @@ public class CoinbaseFlinkJob {
             .keyBy(event -> {
                 JsonObject json = JsonParser.parseString(event).getAsJsonObject();
                 return json.get("product_id").getAsString() + ":" +
-                       json.get("sequence_num").getAsString();
+                       json.get("sequence_num").getAsString() + ":" +
+                       json.get("event_timestamp").getAsString();
             })
             .process(new KeyedProcessFunction<String, String, String>() {
                 private transient ValueState<Boolean> seen;
@@ -156,7 +157,7 @@ public class CoinbaseFlinkJob {
             HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(
                     "http://medallion-clickhouse:8123/?query=" +
-                    "INSERT%20INTO%20task5.coinbase_ticker%20FORMAT%20JSONEachRow"
+                    "INSERT%20INTO%20task5.coinbase_ticker_v2%20FORMAT%20JSONEachRow"
                 ))
                 .timeout(Duration.ofSeconds(30))
                 .header("Authorization", "Basic " + credentials)

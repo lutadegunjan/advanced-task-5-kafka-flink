@@ -1,4 +1,4 @@
-﻿import json
+import json
 import os
 import time
 import uuid
@@ -56,7 +56,7 @@ def archive(records):
         })
 
     table = pa.Table.from_pylist(rows)
-    filename = f"/tmp/{uuid.uuid4().hex}.parquet"
+    filename = os.path.join(os.getenv("TEMP", "."), f"{uuid.uuid4().hex}.parquet")
     pq.write_table(table, filename, compression="snappy")
 
     day = now.strftime("%Y-%m-%d")

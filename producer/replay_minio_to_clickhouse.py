@@ -1,4 +1,4 @@
-﻿import json
+import json
 import os
 from urllib.request import Request, urlopen
 from urllib.parse import quote
@@ -16,7 +16,7 @@ client = Minio(
 
 ch_user = os.environ["CLICKHOUSE_USER"]
 ch_password = os.environ["CLICKHOUSE_PASSWORD"]
-ch_url = "http://medallion-clickhouse:8123/"
+ch_url = os.getenv("CLICKHOUSE_URL", "http://localhost:8123/")
 
 def query(sql, body=None):
     req = Request(
@@ -59,7 +59,7 @@ for obj in objects:
                 (json.dumps(r) + "\n").encode() for r in batch
             )
             query(
-                "INSERT INTO task5.coinbase_ticker_replay "
+                "INSERT INTO task5.coinbase_ticker_replay_validation "
                 "FORMAT JSONEachRow",
                 data
             )
@@ -72,11 +72,11 @@ if batch:
         (json.dumps(r) + "\n").encode() for r in batch
     )
     query(
-        "INSERT INTO task5.coinbase_ticker_replay FORMAT JSONEachRow",
+        "INSERT INTO task5.coinbase_ticker_replay_validation FORMAT JSONEachRow",
         data
     )
     total += len(batch)
 
 print(f"REPLAY COMPLETE: {total} records from {len(objects)} archive objects")
-print("Destination: task5.coinbase_ticker_replay")
+print("Destination: task5.coinbase_ticker_replay_validation")
 
